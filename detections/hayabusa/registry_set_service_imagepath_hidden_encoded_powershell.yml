@@ -1,0 +1,37 @@
+title: Service ImagePath Launches Hidden Or Encoded PowerShell
+id: d8fd900c-ee0d-450f-8ae5-d8f6a89951bd
+status: experimental
+description: Detects a Windows service whose ImagePath value starts PowerShell with hidden-window, no-profile, non-interactive or encoded-command options, as seen in PsExec-style remote service execution. Written to be independent of the offensive tool used.
+references:
+  - https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES
+author: LElaineUC
+date: 2026-12-13
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.t1569.002
+  - attack.t1543.003
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_channel:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 13
+  selection_key:
+    TargetObject|contains: '\Services\'
+    TargetObject|endswith: '\ImagePath'
+  selection_ps:
+    Details|contains: 'powershell'
+  selection_flags:
+    Details|contains:
+      - ' -w hidden'
+      - '-windowstyle hidden'
+      - ' -nop'
+      - ' -noni'
+      - ' -enc'
+      - 'FromBase64String'
+  condition: selection_channel and selection_key and selection_ps and selection_flags
+falsepositives:
+  - Legitimate installers that register a PowerShell-wrapped service (rare; review the service name and the installer)
+level: high
