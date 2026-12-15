@@ -1,6 +1,7 @@
 # TKT-001: Service-based remote execution (PsExec-style)
 
 Status: Draft | Date: 2026-12-13 | Analyst: LElaineUC
+
 Severity (my assessment): High
 
 ## Summary
