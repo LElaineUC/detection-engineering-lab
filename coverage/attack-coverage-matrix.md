@@ -13,7 +13,7 @@ State legend:
 | T1021.002 | Lateral movement | LM_sysmon_psexec... | 2 | Same rule carries the tag; SMB-side events matched Pipe Conn and Net Conn (info) | No rule alerts on the inbound SMB connection or service-control pipe |
 | T1047 | Execution | LM_wmiexec_impacket... | 1 | WmiPrvSE Spawned A Process (medium); two HackTool rules (high) | Tool-named rules overlap |
 | T1003.001 | Credential access | sysmon_3_10... | 1 | Potential Credential Dumping Activity Via LSASS (medium); via PowerShell (medium) | Severity is medium |
-| T1547.001 | Persistence | persistence_startup... | 1 | Modify User Shell Folders Startup Value (high) | Only 2 detections; sample is small |
+| T1547.001 | Persistence | persistence_startup... | 1 | Modify User Shell Folders Startup Value (high) | One event only; persistence setup shown, execution not shown |
 | T1548.002 | Privilege escalation | sysmon_13_1_compmgmt... | 2 | Bypass UAC Using Event Viewer (high), tagged T1547.010 | Tag mismatch; confirm against the upstream rule |
 | T1197 | Persistence / defense evasion | sysmon_1_persist_bitsjob... | 2 | Three regsvr32 rules (medium, T1218.010) | Job-creation event absent from the sample; mechanism not observable |
 
