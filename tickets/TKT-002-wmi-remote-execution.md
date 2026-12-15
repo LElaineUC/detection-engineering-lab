@@ -1,6 +1,7 @@
 # TKT-002: WMI remote command execution (Impacket-style)
 
 Status: Draft | Date: 2026-12-16 | Analyst: LElaineUC
+
 Severity (my assessment): High
 
 ## Summary
