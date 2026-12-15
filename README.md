@@ -27,11 +27,12 @@ Details and rule names: coverage/attack-coverage-matrix.md
 ## Tickets
 - [TKT-001: Service-based remote execution (PsExec-style)](tickets/TKT-001-service-based-remote-execution.md)
 - [TKT-002: WMI remote command execution (Impacket-style)](tickets/TKT-002-wmi-remote-execution.md)
+- [TKT-003: PowerShell outbound connection followed by LSASS access](tickets/TKT-003-credential-dumping-lsass-access.md)
 
 ## Key findings
 1. Rule names are not tool attribution. A rule named for Cobalt Strike fired on a sample labeled Metasploit, and rules named for CrackMapExec fired on a sample labeled Impacket. The logs cannot say which tool was used; the names are hints about behavior.
 2. SMB-side evidence is logged but not alerted. In both lateral-movement samples (PsExec-style and WMI), the inbound connection to port 445 and the related pipe or loopback connections matched only informational rules. In the PsExec-style sample, T1021.002 appeared only as a tag on one service-installation rule.
-3. Tags and severities need review. 5 of 18 rules in the PsExec scan carried no ATT&CK tag, the Event Viewer UAC-bypass rule carried a different technique tag (T1547.010), and LSASS credential dumping was rated only medium.
+3. Tags and severities need review. 5 of 18 rules in the PsExec scan carried no ATT&CK tag, the Event Viewer UAC-bypass rule carried a different technique tag (T1547.010), and in the credential-dumping sample a PowerShell process that made an outbound connection and then opened LSASS with write and thread-creation rights produced nothing above medium severity.
 
 ## My detection
 A Sigma rule that fires when a Windows service ImagePath launches hidden or encoded PowerShell, written to be independent of the offensive tool. It matched 1 of 10 events in its source sample and did not match the other five samples. Its false-positive rate is unknown because no benign Sysmon baseline was available. See tickets/TKT-001-service-based-remote-execution.md.
@@ -50,6 +51,7 @@ A Sigma rule that fires when a Windows service ImagePath launches hidden or enco
 - [x] Coverage assessment and first ticket (TKT-001)
 - [x] First own detection (Sigma)
 - [x] Second ticket (TKT-002, WMI)
+- [x] Third ticket (TKT-003, credential dumping)
 - [ ] Remaining tickets
-- [ ] Splunk Free: SPL version of the detection plus a pipe-and-service correlation
+- [ ] Splunk Free: SPL version of the detection plus correlations (pipe and service, connection and LSASS access)
 - [ ] Final write-up
