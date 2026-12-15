@@ -2,7 +2,7 @@
 
 A detection validation lab built on public Windows attack logs. I scanned six recorded attack samples with Hayabusa (Sigma-based rules), checked which MITRE ATT&CK techniques the rules actually covered, wrote one detection of my own, and documented every gap and limitation. No malware was executed: all results come from reading pre-recorded Sysmon event logs.
 
-Author: LElaineUC | Status: in progress (Splunk phase next) | Last updated: 2026-12-14
+Author: LElaineUC | Status: in progress (Splunk phase next) | Last updated: 2026-12-16
 
 ## Scope
 - Data: six EVTX files from the public EVTX-ATTACK-SAMPLES dataset (GPL-3.0; linked and hashed, not redistributed). They are recorded lab attacks from a single host (IEWIN7), not production traffic.
@@ -24,9 +24,13 @@ Six-sample scan: 30 events, 26 matched at least one rule. 36 unique rules fired 
 
 Details and rule names: coverage/attack-coverage-matrix.md
 
+## Tickets
+- [TKT-001: Service-based remote execution (PsExec-style)](tickets/TKT-001-service-based-remote-execution.md)
+- [TKT-002: WMI remote command execution (Impacket-style)](tickets/TKT-002-wmi-remote-execution.md)
+
 ## Key findings
 1. Rule names are not tool attribution. A rule named for Cobalt Strike fired on a sample labeled Metasploit, and rules named for CrackMapExec fired on a sample labeled Impacket. The logs cannot say which tool was used; the names are hints about behavior.
-2. The lateral-movement evidence was the weakest alerted. In the PsExec-style sample, the SMB-side events (named-pipe connection and inbound port 445) matched only informational rules. T1021.002 appeared only as a tag on one service-installation rule.
+2. SMB-side evidence is logged but not alerted. In both lateral-movement samples (PsExec-style and WMI), the inbound connection to port 445 and the related pipe or loopback connections matched only informational rules. In the PsExec-style sample, T1021.002 appeared only as a tag on one service-installation rule.
 3. Tags and severities need review. 5 of 18 rules in the PsExec scan carried no ATT&CK tag, the Event Viewer UAC-bypass rule carried a different technique tag (T1547.010), and LSASS credential dumping was rated only medium.
 
 ## My detection
@@ -45,6 +49,7 @@ A Sigma rule that fires when a Windows service ImagePath launches hidden or enco
 - [x] Environment, Hayabusa, six-sample scan
 - [x] Coverage assessment and first ticket (TKT-001)
 - [x] First own detection (Sigma)
+- [x] Second ticket (TKT-002, WMI)
 - [ ] Remaining tickets
 - [ ] Splunk Free: SPL version of the detection plus a pipe-and-service correlation
 - [ ] Final write-up
