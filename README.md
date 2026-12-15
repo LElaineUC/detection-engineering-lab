@@ -18,7 +18,7 @@ Six-sample scan: 30 events, 26 matched at least one rule. 36 unique rules fired 
 | T1021.002 SMB / admin shares | PsExec-style | Weak: SMB-side events matched informational rules only |
 | T1047 WMI | WMI execution | Covered (high and medium rules) |
 | T1003.001 LSASS credential dumping | Credential dumping | Covered, rated medium only |
-| T1547.001 Startup folder persistence | Startup folder | Covered (high) |
+| T1547.001 Startup folder persistence | Startup folder | Covered (high); persistence setup shown, execution not shown |
 | T1548.002 UAC bypass | UAC bypass | Behavior detected, but tagged T1547.010 |
 | T1197 BITS jobs | BITS job | Mechanism not observable in the sample; only downstream activity flagged |
 
@@ -28,6 +28,7 @@ Details and rule names: coverage/attack-coverage-matrix.md
 - [TKT-001: Service-based remote execution (PsExec-style)](tickets/TKT-001-service-based-remote-execution.md)
 - [TKT-002: WMI remote command execution (Impacket-style)](tickets/TKT-002-wmi-remote-execution.md)
 - [TKT-003: PowerShell outbound connection followed by LSASS access](tickets/TKT-003-credential-dumping-lsass-access.md)
+- [TKT-004: Startup shell folder redirected via registry (persistence setup)](tickets/TKT-004-startup-folder-redirect-persistence.md)
 
 ## Key findings
 1. Rule names are not tool attribution. A rule named for Cobalt Strike fired on a sample labeled Metasploit, and rules named for CrackMapExec fired on a sample labeled Impacket. The logs cannot say which tool was used; the names are hints about behavior.
@@ -52,6 +53,7 @@ A Sigma rule that fires when a Windows service ImagePath launches hidden or enco
 - [x] First own detection (Sigma)
 - [x] Second ticket (TKT-002, WMI)
 - [x] Third ticket (TKT-003, credential dumping)
-- [ ] Remaining tickets
+- [x] Fourth ticket (TKT-004, startup folder)
+- [ ] Remaining tickets (UAC bypass, BITS)
 - [ ] Splunk Free: SPL version of the detection plus correlations (pipe and service, connection and LSASS access)
 - [ ] Final write-up
