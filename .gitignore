@@ -1,3 +1,4 @@
 *.evtx
 *.csv
+*.jsonl
 output/
