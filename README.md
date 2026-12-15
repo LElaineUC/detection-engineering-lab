@@ -1,100 +1,50 @@
-\# Detection Engineering Lab
+# Detection Engineering Lab
 
-
-
-A detection validation lab built on public Windows attack logs. I scanned six recorded attack samples with Hayabusa (Sigma-based rules), checked which MITRE ATT\&CK techniques the rules actually covered, wrote one detection of my own, and documented every gap and limitation. No malware was executed: all results come from reading pre-recorded Sysmon event logs.
-
-
+A detection validation lab built on public Windows attack logs. I scanned six recorded attack samples with Hayabusa (Sigma-based rules), checked which MITRE ATT&CK techniques the rules actually covered, wrote one detection of my own, and documented every gap and limitation. No malware was executed: all results come from reading pre-recorded Sysmon event logs.
 
 Author: LElaineUC | Status: in progress (Splunk phase next) | Last updated: 2026-12-14
 
+## Scope
+- Data: six EVTX files from the public EVTX-ATTACK-SAMPLES dataset (GPL-3.0; linked and hashed, not redistributed). They are recorded lab attacks from a single host (IEWIN7), not production traffic.
+- Tools: Hayabusa 4.5.2, PowerShell for event inspection, Sigma for my own rule. Splunk Free is planned.
+- Environment: Windows 11 laptop, 8 GB RAM, free tools only, no VMs.
 
-
-\## Scope
-
-\- Data: six EVTX files from the public EVTX-ATTACK-SAMPLES dataset (GPL-3.0; linked and hashed, not redistributed). They are recorded lab attacks from a single host (IEWIN7), not production traffic.
-
-\- Tools: Hayabusa 4.5.2, PowerShell for event inspection, Sigma for my own rule. Splunk Free is planned.
-
-\- Environment: Windows 11 laptop, 8 GB RAM, free tools only, no VMs.
-
-
-
-\## Results at a glance
-
+## Results at a glance
 Six-sample scan: 30 events, 26 matched at least one rule. 36 unique rules fired (12 high, 14 medium, 7 low, 3 informational, none critical).
 
-
-
 | Technique | Sample | Result |
-
 |---|---|---|
-
 | T1569.002 / T1543.003 Service execution | PsExec-style | Covered, but by a rule named for another tool |
-
 | T1021.002 SMB / admin shares | PsExec-style | Weak: SMB-side events matched informational rules only |
-
 | T1047 WMI | WMI execution | Covered (high and medium rules) |
-
 | T1003.001 LSASS credential dumping | Credential dumping | Covered, rated medium only |
-
 | T1547.001 Startup folder persistence | Startup folder | Covered (high) |
-
 | T1548.002 UAC bypass | UAC bypass | Behavior detected, but tagged T1547.010 |
-
 | T1197 BITS jobs | BITS job | Mechanism not observable in the sample; only downstream activity flagged |
-
-
 
 Details and rule names: coverage/attack-coverage-matrix.md
 
+## Key findings
+1. Rule names are not tool attribution. A rule named for Cobalt Strike fired on a sample labeled Metasploit, and rules named for CrackMapExec fired on a sample labeled Impacket. The logs cannot say which tool was used; the names are hints about behavior.
+2. The lateral-movement evidence was the weakest alerted. In the PsExec-style sample, the SMB-side events (named-pipe connection and inbound port 445) matched only informational rules. T1021.002 appeared only as a tag on one service-installation rule.
+3. Tags and severities need review. 5 of 18 rules in the PsExec scan carried no ATT&CK tag, the Event Viewer UAC-bypass rule carried a different technique tag (T1547.010), and LSASS credential dumping was rated only medium.
 
-
-\## Key findings
-
-1\. Rule names are not tool attribution. A rule named for Cobalt Strike fired on a sample labeled Metasploit, and rules named for CrackMapExec fired on a sample labeled Impacket. The logs cannot say which tool was used; the names are hints about behavior.
-
-2\. The lateral-movement evidence was the weakest alerted. In the PsExec-style sample, the SMB-side events (named-pipe connection and inbound port 445) matched only informational rules. T1021.002 appeared only as a tag on one service-installation rule.
-
-3\. Tags and severities need review. 5 of 18 rules in the PsExec scan carried no ATT\&CK tag, the Event Viewer UAC-bypass rule carried a different technique tag (T1547.010), and LSASS credential dumping was rated only medium.
-
-
-
-\## My detection
-
+## My detection
 A Sigma rule that fires when a Windows service ImagePath launches hidden or encoded PowerShell, written to be independent of the offensive tool. It matched 1 of 10 events in its source sample and did not match the other five samples. Its false-positive rate is unknown because no benign Sysmon baseline was available. See tickets/TKT-001-service-based-remote-execution.md.
 
+## Repository guide
+- tickets/ : ticket-style write-ups
+- detections/sigma/ : portable Sigma rule
+- detections/hayabusa/ : converted copy that Hayabusa can load
+- coverage/ : ATT&CK coverage matrix
+- docs/limitations.md : limitations and open questions
+- evidence/screenshots/ : evidence for the tickets
+- samples/ : sample list with file hashes
 
-
-\## Repository guide
-
-\- tickets/ : ticket-style write-ups
-
-\- detections/sigma/ : portable Sigma rule
-
-\- detections/hayabusa/ : converted copy that Hayabusa can load
-
-\- coverage/ : ATT\&CK coverage matrix
-
-\- docs/limitations.md : limitations and open questions
-
-\- evidence/screenshots/ : evidence for the tickets
-
-\- samples/ : sample list with file hashes
-
-
-
-\## Roadmap
-
-\- \[x] Environment, Hayabusa, six-sample scan
-
-\- \[x] Coverage assessment and first ticket (TKT-001)
-
-\- \[x] First own detection (Sigma)
-
-\- \[ ] Remaining tickets
-
-\- \[ ] Splunk Free: SPL version of the detection plus a pipe-and-service correlation
-
-\- \[ ] Final write-up
-
+## Roadmap
+- [x] Environment, Hayabusa, six-sample scan
+- [x] Coverage assessment and first ticket (TKT-001)
+- [x] First own detection (Sigma)
+- [ ] Remaining tickets
+- [ ] Splunk Free: SPL version of the detection plus a pipe-and-service correlation
+- [ ] Final write-up
