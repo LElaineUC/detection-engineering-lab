@@ -60,7 +60,8 @@ Sysmon logs from host IEWIN7 (10.0.2.18) show a new service ("hello") whose Imag
 - Result in Splunk Enterprise (trial) on all six samples (30 events): exactly 1 event matched (RecordId 9806)
 - False-positive check: the same logic matched only this sample among the six; no benign Sysmon baseline was available, so the false-positive rate is unknown
 - Limits: written from this single event and tested on one sample; evaded by abbreviated or numeric window-style options or a non-PowerShell interpreter
-- Next: save the SPL as an alert while the Splunk trial allows it, and add a correlation of the \ntsvcs pipe connection and the ImagePath write
+- Splunk alert: saved as a scheduled alert (every 5 minutes, last 7 days, severity High; config [1](../evidence/screenshots/33-splunk-alert-config-01.png), [2](../evidence/screenshots/33-splunk-alert-config-02.png)) and triggered on the loaded sample data on 2026-12-16 ([trigger history](../evidence/screenshots/34-splunk-alert-triggered.png)). This shows alert mechanics only: the events were loaded after the fact, so no detection delay is measured, and alerting stops when the Splunk trial ends on 2027-02-09
+- Next: a correlation of the \ntsvcs pipe connection and the ImagePath write
 
 ## Evidence
 - [02-first-scan-sheets](../evidence/screenshots/02-first-scan-sheets.png)
