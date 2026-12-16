@@ -63,5 +63,8 @@ Details and rule names: coverage/attack-coverage-matrix.md
 - [x] Splunk: data loaded, detection ported to SPL, saved as an alert that fired on the sample data
 - [x] Correlation search: PowerShell outbound connection followed by LSASS access by the same process
 - [x] Lessons learned (docs/lessons-learned.md)
-- [ ] Optional: BITS ticket
-- [ ] Optional: a Sigma or SPL rule for an auto-elevating binary starting an unexpected child process (the gap in TKT-005)
+
+## Possible extensions
+- A ticket on the BITS sample
+- A Sigma or SPL rule for an auto-elevating binary starting an unexpected child process (the gap in TKT-005)
+- Benign Sysmon data to measure false-positive rates
