@@ -1,12 +1,12 @@
 # Detection Engineering Lab
 
-A detection validation lab built on public Windows attack logs. I scanned six recorded attack samples with Hayabusa (Sigma-based rules), checked which MITRE ATT&CK techniques the rules actually covered, wrote one detection of my own, re-implemented it in Splunk, and documented every gap and limitation. No malware was executed: all results come from reading pre-recorded Sysmon event logs.
+A detection validation lab built on public Windows attack logs. I scanned six recorded attack samples with Hayabusa (Sigma-based rules), checked which MITRE ATT&CK techniques the rules actually covered, wrote my own detections in Sigma and Splunk SPL, and documented every gap and limitation. No malware was executed: all results come from reading pre-recorded Sysmon event logs.
 
-Author: LElaineUC | Status: in progress (Splunk alert and correlation next) | Last updated: 2026-12-16
+Author: LElaineUC | Status: in progress (optional extra tickets and final write-up remain) | Last updated: 2026-12-16
 
 ## Scope
 - Data: six EVTX files from the public EVTX-ATTACK-SAMPLES dataset (GPL-3.0; linked and hashed, not redistributed). They are recorded lab attacks from a single host (IEWIN7), not production traffic.
-- Tools: Hayabusa 4.5.2, PowerShell for event inspection and EVTX-to-JSON conversion, Sigma and SPL for my own detection, Splunk Enterprise trial (reverts to Free, which has no alerting, after 2027-02-09).
+- Tools: Hayabusa 4.5.2, PowerShell for event inspection and EVTX-to-JSON conversion, Sigma and SPL for my own detections, Splunk Enterprise trial (reverts to Free, which has no alerting, after 2027-02-09).
 - Environment: Windows 11 laptop, 8 GB RAM, free tools only, no VMs.
 
 ## Results at a glance
@@ -36,14 +36,16 @@ Details and rule names: coverage/attack-coverage-matrix.md
 3. Tags and severities need review. 5 of 18 rules in the PsExec scan carried no ATT&CK tag, the Event Viewer UAC-bypass rule carried a different technique tag (T1547.010), and in the credential-dumping sample a PowerShell process that made an outbound connection and then opened LSASS with write and thread-creation rights produced nothing above medium severity.
 4. Service start-type changes were not alerted. In the PsExec-style sample, the temporary service had its start type set to manual and then to disabled about two seconds later; neither registry change matched any rule.
 
-## My detection
-A Sigma rule that fires when a Windows service ImagePath launches hidden or encoded PowerShell, written to be independent of the offensive tool. In Hayabusa it matched 1 of 10 events in its source sample; the same logic as SPL in Splunk matched 1 of 30 events across all six samples. Its false-positive rate is unknown because no benign Sysmon baseline was available. See tickets/TKT-001-service-based-remote-execution.md and detections/.
+## My detections
+- Service ImagePath rule: a Sigma rule that fires when a Windows service ImagePath launches hidden or encoded PowerShell, written to be independent of the offensive tool. In Hayabusa it matched 1 of 10 events in its source sample; the same logic as SPL in Splunk matched 1 of 30 events across all six samples. I saved it as a scheduled Splunk alert that fired on the loaded sample data (alert mechanics only; no detection delay is measured). See tickets/TKT-001-service-based-remote-execution.md.
+- Correlation search: an SPL search that links an outbound PowerShell connection to a later LSASS access by the same process. It returned one pair in the six samples. See tickets/TKT-003-credential-dumping-lsass-access.md and detections/spl/.
+- False-positive rates for both are unknown because no benign Sysmon baseline was available.
 
 ## Repository guide
 - tickets/ : ticket-style write-ups
 - detections/sigma/ : portable Sigma rule
 - detections/hayabusa/ : converted copy that Hayabusa can load
-- detections/spl/ : the same logic as a Splunk search
+- detections/spl/ : the same logic as Splunk searches, plus the correlation search
 - scripts/ : PowerShell script that converts the sample EVTX files to JSON lines for Splunk
 - coverage/ : ATT&CK coverage matrix
 - docs/limitations.md : limitations and open questions
@@ -55,8 +57,7 @@ A Sigma rule that fires when a Windows service ImagePath launches hidden or enco
 - [x] Coverage assessment and first ticket (TKT-001)
 - [x] First own detection (Sigma)
 - [x] Tickets 2 to 4 (WMI, credential dumping, startup folder)
-- [x] Splunk: data loaded and detection ported to SPL
-- [ ] Splunk alert, with a screenshot of it firing (the trial allows alerting until 2027-02-09)
-- [ ] Correlation search: PowerShell outbound connection followed by LSASS access by the same process
+- [x] Splunk: data loaded, detection ported to SPL, saved as an alert that fired on the sample data
+- [x] Correlation search: PowerShell outbound connection followed by LSASS access by the same process
 - [ ] Optional extra tickets (UAC bypass, BITS)
 - [ ] Final write-up
