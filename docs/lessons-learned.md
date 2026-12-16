@@ -17,6 +17,8 @@
 - The Splunk trial allows alerting until 2027-02-09; the Free license does not. The alert I built demonstrates alert mechanics only, because the data was loaded after the fact.
 - Antivirus flagged tool output that quoted attack strings, and blocked one command containing a tool name. I scoped an exclusion to the output folder only, and in this repo I describe payloads in words instead of quoting them.
 - A duplicate-file mistake: copying samples into a second folder and then searching recursively found two paths, which broke one command and doubled some rows. I now check that a variable holds exactly one path before using it.
+- Hayabusa's verbose output did not show process integrity level, which turned out to matter for confirming a UAC bypass. Reading it from the raw event XML with PowerShell turned an inference into an observation.
+
 
 
 ## Process lessons
