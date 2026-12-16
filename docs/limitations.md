@@ -13,7 +13,7 @@
 - Hayabusa 4.5.2 live-response build: rules are encoded, so rule logic cannot be inspected locally. Tags come from the rule authors.
 - Hayabusa did not load my raw Sigma rule; it needed a converted copy with Channel and EventID lines (see detections/hayabusa/).
 - Rules disabled by default (noisy, deprecated, unsupported) were also tested with all-rules flags; no additional tags appeared for T1548.002 or T1197.
-- Splunk Free has no alerting; the Splunk phase will use saved searches.
+- Splunk Enterprise trial is used: alerting works until 2027-02-09, after which the license reverts to Free, which has no alerting. Events were converted from EVTX to JSON lines with a PowerShell script (scripts/convert_evtx_to_jsonl.ps1), not forwarded; field names come from that script, not from a Sysmon add-on.
 
 ## Safety and handling
 - No malware was executed; samples were only read.
